@@ -172,6 +172,9 @@ dialog{background:rgba(248,251,255,.96)}
 @media (hover:none){.lbn{display:none!important}}
 body{word-break:keep-all;overflow-wrap:break-word}
 #share{display:none!important}
+body.lk{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+#dlg,#lbw,#lbk{overscroll-behavior:contain}
+#dlg{touch-action:pan-y pinch-zoom}
 @media (max-width:760px){.bar{display:grid;grid-template-columns:1fr auto 1fr;padding:6px 8px 6px 14px}.bar .who{justify-self:start}.bar .rt{justify-self:end}.bar .who{font-size:14px}.mn{gap:14px}.mn a{font-size:11px;letter-spacing:.12em}.share{height:34px;padding:0 11px;gap:5px;font-size:12px}.share svg{width:15px;height:15px}.bar .who .en,.bar .dot{display:none}}
 </style>
 </head>
@@ -262,7 +265,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
     if(it.img){b.classList.add('has');b.removeAttribute('style');var m=el('img');m.draggable=false;m.loading='lazy';m.decoding='async';m.src=src((D.th&&D.th[it.img])||it.img);m.alt=it.title||'작품';b.appendChild(m)}
     else{b.classList.remove('has');b.setAttribute('style',look(i))}
   }
-  function open(){if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute('open','')}}
+  var scY=0;function lockSc(){if(document.body.classList.contains('lk'))return;scY=window.scrollY||0;document.body.style.top='-'+scY+'px';document.body.classList.add('lk')}
+  function unlockSc(){if(!document.body.classList.contains('lk'))return;document.body.classList.remove('lk');document.body.style.top='';window.scrollTo(0,scY)}
+  function open(){lockSc();if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute('open','')}}
   var drag=null;
   function drop(ts,j){
     if(!drag)return;var ss=drag.s,it=drag.it,i=ss.items.indexOf(it);drag=null;if(i<0)return;
@@ -482,7 +487,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   document.getElementById('expbtn').addEventListener('click',exportSite);
   big.addEventListener('click',function(){dlg.close()});
   document.getElementById('lbx').addEventListener('click',function(){dlg.close()});
-  dlg.addEventListener('close',function(){zoomOff();lbv.pause()});
+  dlg.addEventListener('close',function(){zoomOff();lbv.pause();unlockSc()});
   document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.thumb,#lbw,#dlg,.wrapt,#bgfx'))e.preventDefault()});
   dlg.addEventListener('click',function(e){if(e.target===dlg||e.target.id==='lbbg')dlg.close()});
   var sh=document.getElementById('share'),st=document.getElementById('sharet');
